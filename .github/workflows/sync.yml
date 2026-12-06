@@ -2,7 +2,7 @@ name: mirror
 
 on:
   schedule:
-    - cron: '0 0 * * *'  
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 jobs:
@@ -10,21 +10,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # GITHUB_TOKEN cannot push upstream's .github/workflows changes; a write deploy key can.
       - name: Checkout this repo
-        uses: actions/checkout@v4
-
-      - name: Set up Git config
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+        uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.MIRROR_DEPLOY_KEY }}
 
       - name: Fetch and check out upstream main
         run: |
-          git remote add upstream https://github.com/yung-megafone/Epstein-Files || git remote set-url upstream https://github.com/yung-megafone/Epstein-Files
+          git remote add upstream https://github.com/yung-megafone/Epstein-Files
           git fetch upstream
           git checkout -B main upstream/main
 
       - name: Force push to GitHub main branch
-        run: |
-          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}
-          git push origin main --force
+        run: git push origin main --force
